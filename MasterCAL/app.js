@@ -1838,10 +1838,16 @@ function value(id) {
   return element ? element.value : "";
 }
 
+/* owner 2026-12-14: a sheet error (#DIV/0!, #NUM!, #VALUE!, #N/A, #REF!…) is never shown to staff or customers:
+   it only happens while the boxes are still empty or incomplete, so a quiet "-" is shown instead */
+function noXlErr(val) {
+  if (val === null || val === undefined) return "";
+  return /^\s*#(DIV\/0!|NUM!|VALUE!|N\/A|REF!|NAME\?|NULL!|ERROR!|SPILL!|CALC!)\s*$/i.test(String(val)) ? "-" : val;
+}
 function text(id, val) {
   const element = document.getElementById(id);
   if (!element) return;
-  element.textContent = (val === null || val === undefined) ? "" : val;
+  element.textContent = noXlErr(val);
 }
 
 function escapeHtml(input) {
@@ -2088,7 +2094,7 @@ function render3W(data) {
   const o = data.out || {};
   const set = function (id, v) {
     const e = document.getElementById(id);
-    if (e) e.textContent = (v == null ? "" : v);
+    if (e) e.textContent = noXlErr(v);
   };
   set("tw_maxExposure", (inputs.B5 && inputs.B5.value) || "");  /* B5 as read-only row */
   set("tw_cfValuation", o.cfValuation);
@@ -2531,7 +2537,7 @@ function renderBike(data) {
   /* results */
   const set = function (id, v) {
     const e = document.getElementById(id);
-    if (e) e.textContent = (v == null ? "" : v);
+    if (e) e.textContent = noXlErr(v);
   };
   set("bk_maxExposure", (inputs.B5 && inputs.B5.value) || "");
   set("bk_cfValuation", o.cfValuation);
