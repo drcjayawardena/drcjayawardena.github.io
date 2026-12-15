@@ -274,11 +274,7 @@ function foldKeepRow(card, idEnd) {
   if (row) row.classList.add("foldKeep");
 }
 function setupFoldCards() {
-  /* the quotation card opens folded on every screen (owner 2026-12-13) */
-  ["waq_vehicle", "waq_tw", "waq_bk"].forEach(function (id) {
-    const box = document.getElementById(id);
-    foldCard(box && box.closest(".waQuote"));
-  });
+  /* the quotation card is not folded any more: always open, title and boxes on one row (owner 2026-12-15) */
   if (!mcFoldable()) return;
   [".paymentCard", ".residualCard", "#chargesSection", "#cmpSection"].forEach(function (sel) { foldCard(document.querySelector(sel)); });
 }
@@ -4069,14 +4065,16 @@ function setupWhatsAppQuotes() {
     bar.innerHTML =
       '<div class="waQuoteTitle">Send quotation via WhatsApp</div>' +
       '<div class="waQuoteRow">' +
-      '<input id="waq_' + q.kind + '" type="tel" inputmode="tel" placeholder="Customer WhatsApp (07XXXXXXXX)">' +
+      waCcHtml(q.kind) +
+      '<input id="waq_' + q.kind + '" type="tel" inputmode="tel" placeholder="07XXXXXXXX" aria-label="Customer WhatsApp number">' +
       (phone && canPickContact() ? '<button type="button" class="waQuotePick" aria-label="Contacts">Contacts</button>' : '') +
-      (phone ? '<button type="button" class="waQuoteBtn waQuoteLink">Send via WhatsApp</button>' : '') +
-      '<button type="button" class="waQuoteBtn waQuoteAuto" title="Sent from the company WhatsApp number (English)">Send automatically</button>' +
+      (phone ? '<button type="button" class="waQuoteBtn waQuoteLink">' + WA_LOGO + '<span>Send via WhatsApp</span></button>' : '') +
+      '<button type="button" class="waQuoteBtn waQuoteAuto" title="Send automatically (from the company WhatsApp number, English)" aria-label="Send automatically">' + WA_LOGO + '</button>' +
       '<select id="waqLang_' + q.kind + '" class="waQuoteLang" aria-label="Quotation language"><option value="en">English</option><option value="si">සිංහල</option></select>' +
       '<button type="button" class="waQuotePdf waQuoteImg" title="A picture of the quotation: WhatsApp shows it in the chat at once">Image</button></div>' +
       /* owner 2026-12-15: the optional Customer name / Vehicle boxes were removed (quoteWho() then gives blanks) */
       (!phone || canPickContact() ? '' : '<div class="waQuoteHint">Leave the number blank and tap Send to choose the customer from your WhatsApp contacts.</div>');
+    waCcWire(bar, q.kind);
     const link = bar.querySelector(".waQuoteLink");
     if (link) link.addEventListener("click", function () { sendQuoteWhatsApp(q); });
     bar.querySelector(".waQuoteAuto").addEventListener("click", function () { sendQuoteApi(q, this); });
@@ -4102,13 +4100,67 @@ function pickContactInto(box) {
   }).catch(function () {});
 }
 
-/* 0771234567 / +94 77 123 4567 -> 94771234567 ("" when blank or too short) */
-function waNumber(raw) {
-  let d = String(raw || "").replace(/[^\d]/g, "");
-  if (d.indexOf("00") === 0) d = d.slice(2);
-  if (d.length === 10 && d.charAt(0) === "0") d = "94" + d.slice(1);
-  if (d.length === 9) d = "94" + d;
-  return d.length >= 11 ? d : "";
+/* owner 2026-12-15: country code picker with a flag in front of the customer's WhatsApp number (Sri Lanka by default).
+   [name, calling code, flag (40x20 PNG, inside the app so it works offline)] — from flagcdn.com */
+const WA_CC = [
+  ["Sri Lanka", "94", "lk", "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACgAAAAUCAMAAADImI+JAAAAe1BMVEWNFTrccQXwpir6qh7xqCvwpyvcpyf/vikAU07rdACLEzicKzf9tiTRkyKEEjXuriXcqSn2tSX9vCe9cialVyWGHi6vVyyjRSzoqSSzXynDfSSOHDSbOS+QLi2WQSbcoCJ8ES+eMzKPOiWMKC7loiaxaCSmTirdmSXCiR4lgVLLAAABEElEQVQoz42S2W7DIBBFp2mSaUmAsBjwhhe8/f8X1rh9aGpT5bwgoaPhirmALwKIj8g9IvF8OR8SxetH5O1z5R27vAQAAs+Y7vRXtNwA1P5HYIzFoxJmJ97KibChYswqpT2Vw0QI2JrsxThHtgPnV9osXqtm1DHMoRhkqyk6x5UotNZ5UqxlS6lrOA3tpPuekqR4Z5lv6NL0xhhFFSREonlVDoI7J7efLlIi+KVXv1Yyp54mbSFoNL4H/jMx0FkIiYKrkQvEOpmx51lRUfQMiOMDhuTELI/bwHHNZrC+F8cZuyneE9W4dc12FqMMUNn9Cq3I40sky2I0FrI2lIel6PIb7CjzrWbPxT1dDtka/hpfXzgfThA9A20AAAAASUVORK5CYII="],
+  ["India", "91", "in", "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACgAAAAbBAMAAAD8PtBdAAAAMFBMVEUEajj/aCD////f3/GpqNhPTa7MzOiOjMthX7f5+fxubLyFg8b4+Py+veF1dMD9/f41r+HyAAAATElEQVQoz2MQxAIYhoqgEhRoloZPgrHhgqZuKcEYgotNnK3QBfXb/J5koAsq722NuG2Ern2Z95YsDDOLTZzNMQRPuKX0YAiiuHMoAwA5/S6KfoLQ6QAAAABJRU5ErkJggg=="],
+  ["Maldives", "960", "mv", "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACgAAAAbBAMAAAD8PtBdAAAAKlBMVEUAfjrSEDSeKzWMNDVUqHoai02j0bfAGDPE4dH///9stI3q9O4Th0gPhUWtQXX4AAAASElEQVQoz2MQxAIY6ClYpIQE1KGCBgxIgJmwIFdLAIYga1sApkqWWVi0s03FIsixAZvKuVgEWaZgc1L2ASLdSZQ3sYbSwEUcAK4BI9JEQwYkAAAAAElFTkSuQmCC"],
+  ["UAE", "971", "ae", "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACgAAAAUBAMAAAANaGKIAAAAElBMVEUAAAAAhD1UVFRVrX7IEC7///8VlrW7AAAAJElEQVQY02NwAQFBVMBAX0FjVAARDEUFdBZUQgUQQQY0QC9BAGh6Q2h5ljhMAAAAAElFTkSuQmCC"],
+  ["Saudi Arabia", "966", "sa", "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACgAAAAbCAMAAAA5zj1cAAAAQlBMVEUAVDBvnoohakoTYD9bkHkGWDU7e2ACVTFDgWaBq5kmbU95pZJRinFVjXU1d1pLhm2Os6OiwbMtclRkl4EKWje50MYuwG0pAAAAnklEQVQ4y+XTuQ4DMQgEULABj+9r9/9/NV0qK0qRajP1k9AgoEBfJdBDoRJdpD5cpEtTUtJ0HWEraXNp1sCoq0ssUo/QbY3ZyoZUKa5ice9H2GXbkI6SknCrSFHkCCtszlmQMTJ2he98Hg0Doy1nc9y5GXuzcoQ2B3oemfdwbQgyO3feYwruIu+8Nu8V60FHoZ/K+BzfueOUf3iFH8EXincH0Y/Lci4AAAAASUVORK5CYII="],
+  ["Qatar", "974", "qa", "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACgAAAAQBAMAAACW+SCeAAAAKlBMVEX///+KFTiWLEzPnq3ly9OiRWH+/f2+fJH+/Pz8+PncuMPcucOxY3uwYXgli/3YAAAAQElEQVQY02NgAAE2d0VBJAAWY+CwxSLIMCsQi0ojQSwqWbCoZDPFptIZm0psTsIqiF27KbFOwu742djMtCHsJAAW/xQZyhbn1gAAAABJRU5ErkJggg=="],
+  ["Kuwait", "965", "kw", "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACgAAAAUBAMAAAANaGKIAAAALVBMVEUAAAAAej3OESb////eX21Vpn4ALBYAWCuVDBtKBQ0AcTjADyIACwUTAQNBNzGY79eNAAAAU0lEQVQY02PIEsQEDDyFWAQZ2BZiEWQ4jk2QIQubIIaxIEEGvlBUABY8YIwKwIIM9BK854IKQGK8TUqoACQ4WwlT8IYSpiDnJkxBDANBgrMxxZQAsWE4B1ASXQUAAAAASUVORK5CYII="],
+  ["Oman", "968", "om", "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACgAAAAXCAMAAABODP0nAAAANlBMVEXfGiP///8Afjz3xsg4ZTVPWjL0srXjO0PvjpLiMTngIirnUVjsdnvnV13pZmzsfYLypKj0tLfgJj3PAAAAUElEQVQoz+3NSQqAUAwE0XJM/qz3v6wb3QiB3mtBsnrQAOT72KcwACwXigKptZkCm/vRpWk/W1JgdqvKdOoGowiQ5/sSxp/etoa94Bz2TXgB6roEgYPjBDgAAAAASUVORK5CYII="],
+  ["Bahrain", "973", "bh", "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACgAAAAYCAMAAAC/Wk/yAAAANlBMVEXaKRz52Nb98O/dOS3ysKvbLiH/+vn////odm7hU0n41NHfRjv75ePunJbqhn7voZvri4Tzt7OphiblAAAAaUlEQVQoz52TSw6AMAhES0tLsX7vf1kXJkY35OmsJ8ADJtmtqdcUyB7Ky2BGs9aRUdZCKh6e2IxNncKE4G8YQTB5c9RaK4SxeS8UJgL/Y6StOQxdz3UaZhR0QvwUOigMfdwPUYDhkjCuJ9MHCXu7EJvFAAAAAElFTkSuQmCC"],
+  ["United Kingdom", "44", "gb", "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACgAAAAUCAMAAADImI+JAAAANlBMVEX////w8vfyxcx8jbJCWpAOLHFVa5sBIWnIEC7WTGLnv8qAkLTheYpecqHx0digrMfz3+T21dqBS5WQAAAApUlEQVQoz8WTyxpFMAyEpyqOuhTv/7IntImmurAzC59kfsIIhA5wnn6iASMLgzbIT2Fk6joUaAUKBsiJm+kJ0iyuR1mQBam8Cex1dINkZ6EesSZwrR8JfdYWl7AcbCRw5ypytYmPpy6w3X6jL8HXL6PxOODgTPYEcnXmFe94cuBsdJzwpIFrRwK3WPkJLQqL2aUoUVisXjOvLizWWNyMVljrV0gz/wdhEi0lRIbcAAAAAElFTkSuQmCC"],
+  ["Italy", "39", "it", "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACgAAAAbBAMAAAD8PtBdAAAAElBMVEXOKzcAkkb///+q28EBkkbvt7tlcfnnAAAAGUlEQVQoz2NwFAQBYSUwCGCAgFHBUUG8ggBTFC/I4rFoIQAAAABJRU5ErkJggg=="],
+  ["Germany", "49", "de", "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACgAAAAYAgMAAAD16ldTAAAACVBMVEUAAADdAAD/zgDGIigcAAAAFUlEQVQY02NgoBEIhQPqMlfBAVWZANYST7G6bxb2AAAAAElFTkSuQmCC"],
+  ["Australia", "61", "au", "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACgAAAAUCAMAAADImI+JAAAAdVBMVEUBIWn+/v8LKm8rRoLsS2lZa5sCI2rkACvAyNojP317jLGrtc2qtc3FzN1fc6FBWY/5w83ecIr+8vQRL3P5x9DY3ejU2OVeZpZLVIn709oYNndNZJacqcWLmrra3unVZ4Xy9Pj22uFEXJHIz94VM3XUZYPb3+rlcwqvAAAAz0lEQVQoz7WQyRKDIBBEB2STRHHfTdQs//+JQVxiSlNFDunLAPOomW4gycVnAHDi/KwLoyEJ4EjFgyQpXcBcY54C+IpmdAQNNmxavv8+C62sLyPEeVRGXTbelx72BF5BfqC16bpgB25lRnd6KucoKvuP0UaOdObT4CUkzEczNA3ItZheq2oxhKYUlMHmeNiK4ps3+7jXzFSN0W3g/jMgY5WSwS+i1BLcBrS4c6x+xrJpZGxDtgi1NpwSCAlls44rxG5vfEnxHozjvUFaw//0ApepC3HnUeodAAAAAElFTkSuQmCC"],
+  ["New Zealand", "64", "nz", "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACgAAAAUCAMAAADImI+JAAAAclBMVEUBIWn68/artc2qtc0OLXHYVmtbbZzIEC7AyNrPd4z0zdPPZXskQX1dZpT12N3yxs0CImpGV4w+T4bGboXFzN3U2OXVUWja3uk6R4DLRl4wSINtapYjO3nX3Of8/P1EXJFYWovJaYDMJkKkdJGceZnYV2wLvzvsAAAAuElEQVQoz9WQWxOCIBCFlxIIBMRral6yy///iwmK5WQNLz10XnZhvzlndqHgR6IBYEfpfiyasILDluIU85Y4UDIcZTHARzQnBrRY/zIKgmd/GJUrhTpKkUIoN283E8MgFpBuaBkyBn7gWzQaUyntkFKraKtz7bo+45hJswxpI5y6nU+zaRFOtnHG70zO59EWTcz/7SInsiynOrqtD36MsDW8CvgqDX+mpvHjkqpK/Mgw9IwW9Q/3egATpQmIac+/QgAAAABJRU5ErkJggg=="],
+  ["Japan", "81", "jp", "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACgAAAAbCAMAAAA5zj1cAAAAOVBMVEW8AC3dfJPMPF7ILFHQTGvuvcjADzn////55urjkaXyzte9BTHqrbvDHEP++fr77/Hst8PmobHXZ4H4lhdsAAAAcUlEQVQ4y9XTuw6AIAyF4XKVclXf/2FNjDF0OMjgwj9/YWgLbZPRkjA4Zhc+YbB0Z8MYHp6efB7BmOgtRQyroQ6aCmEm0Q6hklBBqCXUEHoJPYRm9kUr4QkhS8gQttK70vBmHM1tRkyS/7me+Xtc+hdeTWcZDIhvaeAAAAAASUVORK5CYII="],
+  ["South Korea", "82", "kr", "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACgAAAAbCAMAAAA5zj1cAAAAvVBMVEX///8AR6DNLjrt7e6cnJwKCgoaGhrY2NiMjIxAQEB5eXmvr6+8vLyEhIQdQ5IgICCYmJivMUn59vfExMQ6OjrGxsaJiYlkZGReXl5wcHDQR1P55OYMT6TyyczH1ur+/f0RERGVlZWhoaEhISFoiLzZ4/HmvsZnOWx7n84HRZzlk5rOND/FLj3109XOMT3Ozs5HR0ff398zMzMgXqyFNl3dcXmWkrfkjpVKPXvCgpUmYq65zOXIqLuwvtqfudvB4UIoAAABKklEQVQ4y7WTWXeCMBCFmZCEQEBRW8oiKuC+Vbvv//9nFdLIaRPl+GDvS3KG73CTmRvD+D9Zpl4zLb02vHN6aq3nXOkgawfU/fNT06WsjVVuTzjB5PZ36ZpkJA9UczvahXb0s082XbHe2OFONccFpgGtvifLGCH0mFTeDqe5Yo75yCduuUlXSGiVCnOfcuWUlmeH5TLdIqltKsw9vUGsvHI3RrXiypydaPr0QHXWCG0apvMksRYsZmjZAI4fJFfq5bkBnMNsLTmA1wZwALCQGMDHCai6tfEGtVrDo7eWfRz0a/DzaB/rydTkVxUz4o+UyeQFo5mYtTm/B+iP38WsXZqpQbMjzg7pmUwMmR7GtejuyzT6ah59grU8Gqzw9IR7esLPfzNnv8KL6RtMsRLeZtvj3wAAAABJRU5ErkJggg=="],
+  ["Singapore", "65", "sg", "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACgAAAAbCAMAAAA5zj1cAAAAPFBMVEXtKTnvRFL5srj3oajvPEryW2fuM0L////2k5vtKjr1hY30doH+6On2lJzzbXjwTlv6wcb7ztL82Nv/9/iW1qa7AAAAe0lEQVQ4y+3RORIDIQxE0Q9IaATMfv+7OnDgyINyu+NXqmo1TijOG3pSicB9DAWZwn6fAi3XCazDNoStPdx0HNRu12OHevRH2OxCSgWaPsJuA/DPD77BZCakkmrRSetimXQKeZtAv6wHl9nXrDUCA1uvSygrFswf/g58AZjBEs/aTMUHAAAAAElFTkSuQmCC"],
+  ["Malaysia", "60", "my", "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACgAAAAUCAMAAADImI+JAAAAP1BMVEUAAGbPNjkWElwtJFPlf3/YPz9mADPyv7/////MAAD+ywBKO0hkUD3tvQd5YTXPpRKZeiiLby4NCmC1kR2kgyQNwyLcAAAAiElEQVQoz62ROw7DQAgFJ2AnMftf+/5nTWFLSYHWW2Q6xBMjABw2h6ulrYZvcHE4Oy0F6F36Wb4cAMhJAYkxylhtFSCUVMJwoloEtJpZ1VFQrAESk6UsQ/VegB5yy2M1Ug4AVb07T99Lvja+OThdfz7zduDp4KofDquDq3HV6yTzwf+rl0mm1R+RJBEw0tYURgAAAABJRU5ErkJggg=="],
+  ["Canada", "1", "ca", "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACgAAAAUCAMAAADImI+JAAAASFBMVEX/////ubn/oqL/Z2f/Jib/09P/7e3/AAD/+/v/Gxv/W1v/rq7/eXn/nZ3/DAz/OTn/AwP/Pj7//Pz/QED/PT3/g4P/xsb/xcWY5npoAAAAkUlEQVQoz43TyQ7DIAxFUQbDNZCx4///aTdt00ohsXdPHIFsGce33E79nO5AvRjhGCxQVYs41fMbpUIVw9MzwHwKk4sA0aUj6IdW7iNAGEobfBfmBbgC3IAld6HKllhEuzDwV6HfjJ+2OPmjrlP5pJKOx5PfsuSTOWZZY61xlWxYiufDuD3eG2FrRpiSEe5+hRcblQ+AegtNbgAAAABJRU5ErkJggg=="],
+  ["USA", "1", "us", "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACgAAAAVBAMAAADGNLEtAAAALVBMVEX////GU3LZjKGzGUINM2PsxtAYPWotT3hed5enma46WoBPa46zGkMkR3Jrgp+6ntXWAAAAiklEQVQY02Nwc0lJcQMSxghgw+CRVdaWkVXWooQEGFxaPLxKWjxcGJCBn1fJExAWRAJglUuAKlEEPdyXgA1A0e62LTu9bFt2CopF3iCh9LItKE5yX5tVe31tVgmq9pL0NLcy95RQJMAAdiUQo2ifCQUoKrECY0xgw6CEBWDXLogFYBfECrBahM1JAItMTcEiMDpsAAAAAElFTkSuQmCC"]
+];
+/* the WhatsApp logo (simple-icons) for the send button */
+const WA_LOGO = '<svg class="waLogo" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>';
+function waCcHtml(kind) {
+  const f = WA_CC[0];
+  return '<label class="waCc" title="Country code"><img class="waCcFlag" src="' + f[3] + '" alt="" width="24" height="12">' +
+    '<span class="waCcCode">+' + f[1] + '</span>' +
+    '<select id="waqCc_' + kind + '" aria-label="Country code">' +
+    WA_CC.map(function (c, i) { return '<option value="' + i + '">' + c[0] + ' (+' + c[1] + ')</option>'; }).join("") +
+    '</select></label>';
+}
+function waCcWire(bar, kind) {
+  const sel = bar.querySelector("#waqCc_" + kind);
+  if (!sel) return;
+  sel.addEventListener("change", function () {
+    const c = WA_CC[Number(sel.value)] || WA_CC[0];
+    bar.querySelector(".waCcFlag").src = c[3];
+    bar.querySelector(".waCcCode").textContent = "+" + c[1];
+  });
+}
+function waCc(kind) {
+  const sel = document.getElementById("waqCc_" + kind);
+  const c = (sel && WA_CC[Number(sel.value)]) || WA_CC[0];
+  return c[1];
+}
+
+/* 0771234567 / +94 77 123 4567 -> 94771234567 ("" when blank or too short).
+   cc = the chosen country code (Sri Lanka 94 by default). A number typed with + or 00 keeps its own code. */
+function waNumber(raw, cc) {
+  cc = String(cc || "94");
+  const t = String(raw || "").trim();
+  let d = t.replace(/[^\d]/g, "");
+  if (!d) return "";
+  if (t.charAt(0) === "+") return d.length >= 8 ? d : "";
+  if (d.indexOf("00") === 0) { d = d.slice(2); return d.length >= 8 ? d : ""; }
+  if (d.indexOf(cc) === 0 && d.length >= cc.length + 8) return d;   /* already with the code: 94771234567 */
+  d = d.replace(/^0+/, "");
+  return d.length >= 6 ? cc + d : "";
 }
 
 /* the shown value of an input / select / text cell */
@@ -4200,7 +4252,7 @@ function sendQuoteWhatsApp(q) {
   if (!d || !qNum(d.rental)) { alert("Please complete the calculation first (the monthly rental is zero)."); return; }
   const box = document.getElementById("waq_" + q.kind);
   const raw = box ? box.value : "";
-  const num = waNumber(raw);
+  const num = waNumber(raw, waCc(q.kind));
   if (String(raw).trim() && !num) { alert("Please enter a valid WhatsApp number (e.g. 0771234567)."); return; }
   window.open("https://wa.me/" + num + "?text=" + encodeURIComponent(quoteText(q, num)), "_blank", "noopener");
   mcLogUse("quoteWa", q.title);
@@ -4223,7 +4275,7 @@ function sendQuoteApi(q, btn) {
   const d = quoteLines(q.kind);
   if (!d || !qNum(d.rental)) { alert("Please complete the calculation first (the monthly rental is zero)."); return; }
   const box = document.getElementById("waq_" + q.kind);
-  const num = waNumber(box ? box.value : "");
+  const num = waNumber(box ? box.value : "", waCc(q.kind));
   if (!num) { alert("Enter the customer's WhatsApp number (e.g. 0771234567) first."); return; }
   if (!confirm("Send the " + q.title + " quotation to +" + num + " now?")) return;
   const get = function (label) { const r = d.main.filter(function (x) { return x[0] === label; })[0]; return r ? r[1] : ""; };
@@ -4237,11 +4289,11 @@ function sendQuoteApi(q, btn) {
     to: num
   };
   btn.disabled = true;
-  const old = btn.textContent; btn.textContent = "Sending…";
+  const old = btn.innerHTML; btn.textContent = "Sending…";
   api("sendQuote", [payload])
     .then(function () { alert("Quotation sent"); })
     .catch(function (e) { alert("Could not send the quotation.\n\n" + e.message); })
-    .then(function () { btn.disabled = false; btn.textContent = old; });
+    .then(function () { btn.disabled = false; btn.innerHTML = old; });
 }
 
 

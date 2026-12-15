@@ -1226,3 +1226,27 @@ html{ scroll-padding-top:calc(var(--mcTopH, 0px) + 12px); }
 
 /* copyright notice at the bottom of every tab */
 .mcCopy{ margin:28px 0 8px; padding:14px 0 56px; border-top:1px solid var(--line, #e2e8f0); text-align:center; font-size:12.5px; color:#64748b; }
+
+/* owner 2026-12-15: Send quotation via WhatsApp on ONE row (title, number, buttons); on a narrow screen it wraps */
+.waQuote{ display:flex; align-items:center; flex-wrap:wrap; column-gap:16px; row-gap:8px; }
+.waQuote > .waQuoteTitle{ margin-bottom:0; flex:0 0 auto; }
+.waQuote > .waQuoteRow{ flex:1 1 420px; min-width:0; }
+.waQuote > .waQuoteHint{ flex:1 1 100%; }
+@media (min-width:641px){
+  .waQuote > .waQuoteRow{ flex-wrap:nowrap; flex-basis:300px; }
+  .waQuote > .waQuoteRow input{ flex:1 1 150px; min-width:110px; }
+  .waQuote > .waQuoteTitle{ max-width:150px; line-height:1.35; }   /* two short lines, so the number box keeps its room */
+  .waQuote > .waQuoteRow button, .waQuote > .waQuoteRow select{ flex:0 0 auto; white-space:nowrap; }
+}
+/* owner 2026-12-15: country code picker (flag + code) in front of the number; WhatsApp logo on the send button */
+.waCc{ position:relative; flex:0 0 auto; display:inline-flex; align-items:center; gap:6px; height:40px; padding:0 22px 0 10px;
+  border:1px solid var(--field-bd); border-radius:8px; background:#fff; font-size:14px; font-weight:600; color:var(--ink); cursor:pointer; box-sizing:border-box; }
+.waCc::after{ content:""; position:absolute; right:9px; top:50%; width:6px; height:6px; margin-top:-5px; border:solid var(--muted); border-width:0 2px 2px 0; transform:rotate(45deg); pointer-events:none; }
+.waCcFlag{ width:24px; height:12px; display:block; border-radius:2px; box-shadow:0 0 0 1px rgba(0,0,0,.12); }
+.waCc select{ position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:pointer; font-size:16px; border:0; }
+.waCc:focus-within{ outline:2px solid var(--brand); outline-offset:1px; }
+.waQuoteAuto{ display:inline-flex; align-items:center; justify-content:center; min-width:52px; }
+.waQuoteLink{ display:inline-flex; align-items:center; gap:8px; }
+.waQuoteLink .waLogo{ width:20px; height:20px; display:block; }
+.waQuoteAuto .waLogo{ width:24px; height:24px; display:block; }
+@media (max-width:640px){ .waCc{ height:var(--ctl-h, 44px); } }
