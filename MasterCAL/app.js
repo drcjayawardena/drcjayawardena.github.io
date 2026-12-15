@@ -4075,19 +4075,13 @@ function setupWhatsAppQuotes() {
       '<button type="button" class="waQuoteBtn waQuoteAuto" title="Sent from the company WhatsApp number (English)">Send automatically</button>' +
       '<select id="waqLang_' + q.kind + '" class="waQuoteLang" aria-label="Quotation language"><option value="en">English</option><option value="si">සිංහල</option></select>' +
       '<button type="button" class="waQuotePdf waQuoteImg" title="A picture of the quotation: WhatsApp shows it in the chat at once">Image</button></div>' +
-      /* optional: printed on the quotation (owner 2026-12-13, value-added service 3) */
-      '<div class="waQuoteRow waQuoteMore">' +
-      '<input id="waqName_' + q.kind + '" type="text" autocomplete="off" placeholder="Customer name (optional)">' +
-      '<input id="waqVeh_' + q.kind + '" type="text" autocomplete="off" placeholder="Vehicle (optional)"></div>' +
+      /* owner 2026-12-15: the optional Customer name / Vehicle boxes were removed (quoteWho() then gives blanks) */
       (!phone || canPickContact() ? '' : '<div class="waQuoteHint">Leave the number blank and tap Send to choose the customer from your WhatsApp contacts.</div>');
     const link = bar.querySelector(".waQuoteLink");
     if (link) link.addEventListener("click", function () { sendQuoteWhatsApp(q); });
     bar.querySelector(".waQuoteAuto").addEventListener("click", function () { sendQuoteApi(q, this); });
     /* owner 2026-12-13: the quotation is sent as a picture only (no PDF button) */
     bar.querySelector(".waQuoteImg").addEventListener("click", function () { quotePdf(q, this, true); });
-    /* Vehicle: the last vehicle checked on the Market tab is offered when the box is empty */
-    const veh = bar.querySelector("#waqVeh_" + q.kind);
-    veh.addEventListener("focus", function () { if (!veh.value.trim() && vcLastCheck) veh.value = [vcLastCheck.make, vcLastCheck.model, vcLastCheck.grade, vcLastCheck.year].filter(Boolean).join(" "); });
     const pick = bar.querySelector(".waQuotePick");
     if (pick) pick.addEventListener("click", function () { pickContactInto(document.getElementById("waq_" + q.kind)); });
     anchor.parentNode.insertBefore(bar, anchor.nextSibling);
