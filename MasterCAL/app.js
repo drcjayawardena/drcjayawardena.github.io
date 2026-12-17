@@ -320,6 +320,60 @@ function loadApp() {
    ACCESS GATE  (login / register / pending / blocked)
 ========================================================= */
 
+/* =========================================================
+   PRIVACY NOTICE (owner 2026-12-17) — Sri Lanka Personal Data Protection Act No. 9 of 2022 (as amended).
+   Opened from the login / register screens and the footer ("Privacy notice"); registering needs the tick.
+========================================================= */
+const MC_PRIVACY_UPDATED = "17 December 2026";
+function mcPrivacyHtml() {
+  return '<h2>Privacy notice</h2>' +
+    '<p class="mcPrivSub">MasterCAL is operated by D R C Jayawardena. Last updated ' + MC_PRIVACY_UPDATED + '.</p>' +
+    '<h3>1. Your details (staff who use the app)</h3>' +
+    '<ul><li>Name, WhatsApp number and email address that you give when you register.</li>' +
+    '<li>Your password, kept only in a protected (hashed) form that nobody can read.</li>' +
+    '<li>A record of when you use the app and which feature (for example a quotation, a market check, a CR scan or a bank statement). The content you work on is not recorded.</li></ul>' +
+    '<h3>2. Customer information you use in the app</h3>' +
+    '<ul><li><b>CR book photo:</b> sent to Google text recognition to read it; the temporary copy is deleted at once and nothing is kept.</li>' +
+    '<li><b>Bank statements:</b> read only on your own phone or computer. They are never uploaded or saved.</li>' +
+    '<li><b>Customer WhatsApp number:</b> used only to send the quotation through WhatsApp. It is not stored in MasterCAL.</li>' +
+    '<li><b>Market checks and chassis number pictures:</b> only vehicle details (make, model, year, chassis type) are searched, never a person\'s details.</li>' +
+    '<li>Use a customer\'s information only for your company work and with the customer\'s permission.</li></ul>' +
+    '<h3>3. Why we use it</h3>' +
+    '<ul><li>To create and approve your account, keep it secure and let you sign in.</li>' +
+    '<li>To send quotations that you ask the app to send.</li>' +
+    '<li>To give administrators a usage report (who uses the app and how often).</li></ul>' +
+    '<h3>4. Where it is kept and who can see it</h3>' +
+    '<ul><li>Account details and usage records are kept in Google Sheets / Google Drive; quotations are sent with WhatsApp (Meta). Their servers may be outside Sri Lanka.</li>' +
+    '<li>Only MasterCAL administrators can see account details and usage reports. We do not sell or share your details with anyone else.</li></ul>' +
+    '<h3>5. How long</h3>' +
+    '<ul><li>Account details: while your account is in use, and deleted when you ask.</li>' +
+    '<li>Usage records: only the newest 30,000 records are kept; older ones are deleted automatically.</li></ul>' +
+    '<h3>6. Your rights</h3>' +
+    '<p>You can ask to see, correct or delete your details, or withdraw your agreement, at any time. Contact the MasterCAL administrator who approved your account. ' +
+    'These rights are given by the Personal Data Protection Act No. 9 of 2022 of Sri Lanka.</p>';
+}
+function mcPrivacyShow() {
+  if (document.getElementById("mcPriv")) return;
+  const back = document.activeElement;
+  const ov = document.createElement("div");
+  ov.id = "mcPriv"; ov.className = "mcPriv";
+  ov.innerHTML = '<div class="mcPrivBox" role="dialog" aria-modal="true" aria-labelledby="mcPrivT" tabindex="-1">' +
+    mcPrivacyHtml().replace("<h2>", '<h2 id="mcPrivT">') + '<button type="button" class="gateBtn mcPrivClose">Close</button></div>';
+  const close = function () { ov.remove(); document.removeEventListener("keydown", esc); if (back && back.focus) back.focus(); };
+  const esc = function (e) { if (e.key === "Escape") close(); };
+  ov.addEventListener("click", function (e) { if (e.target === ov) close(); });
+  ov.querySelector(".mcPrivClose").addEventListener("click", close);
+  document.addEventListener("keydown", esc);
+  document.body.appendChild(ov);
+  ov.querySelector(".mcPrivBox").focus();
+}
+document.addEventListener("click", function (e) {
+  const a = e.target && e.target.closest && e.target.closest(".mcPrivLink");
+  if (!a) return;
+  e.preventDefault();
+  mcPrivacyShow();
+});
+
 function gateEl() { return document.getElementById("gate"); }
 function gateBody() { return document.getElementById("gateBody"); }
 
@@ -365,7 +419,8 @@ function showLogin(msg) {
     '<div id="gateErr" class="gateErr">' + escapeHtml(msg || "") + '</div>' +
     '<div class="gateOr"><span>New user?</span></div>' +
     '<button id="gateReg" class="gateBtnReg">Register — create an account</button>' +
-    '<button id="gateForgot" class="gateBtnLink">Forgot password?</button>');
+    '<button id="gateForgot" class="gateBtnLink">Forgot password?</button>' +
+    '<a href="#" class="mcPrivLink gatePriv">Privacy notice</a>');
   document.getElementById("gateSend").addEventListener("click", submitLogin);
   wireShowPass();
   document.getElementById("gateReg").addEventListener("click", showRegister);
@@ -413,6 +468,7 @@ function showRegister() {
     '<input id="gatePass" type="password" autocomplete="new-password" placeholder="Password (minimum 6 characters)">' +
     '<input id="gatePass2" type="password" autocomplete="new-password" placeholder="Password again">' +
     showPassBox() +
+    '<label class="gateShowPass gateAgree"><input type="checkbox" id="gateAgree"> <span>I have read the <a href="#" class="mcPrivLink">Privacy notice</a> and agree that MasterCAL keeps my details for my account.</span></label>' +
     '<button id="gateSend" class="gateBtn">Register</button>' +
     '<div id="gateErr" class="gateErr"></div>' +
     '<button id="gateBack" class="gateBtnLink">Back to login</button>');
@@ -436,6 +492,8 @@ function submitRegister() {
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { err.textContent = "Please enter a valid email address."; return; }
   if (pass.length < 6) { err.textContent = "Password must be at least 6 characters."; return; }
   if (pass !== pass2) { err.textContent = "The passwords do not match."; return; }
+  const agree = document.getElementById("gateAgree");
+  if (agree && !agree.checked) { err.textContent = "Please read the Privacy notice and tick the box to agree."; return; }
 
   err.textContent = "";
   btn.disabled = true;
@@ -485,6 +543,8 @@ function submitForgot() {
   if (phone.replace(/[^\d]/g, "").length < 9) { err.textContent = "Please enter a valid WhatsApp number."; return; }
   if (pass.length < 6) { err.textContent = "Password must be at least 6 characters."; return; }
   if (pass !== pass2) { err.textContent = "The passwords do not match."; return; }
+  const agree = document.getElementById("gateAgree");
+  if (agree && !agree.checked) { err.textContent = "Please read the Privacy notice and tick the box to agree."; return; }
 
   err.textContent = "";
   btn.disabled = true;
