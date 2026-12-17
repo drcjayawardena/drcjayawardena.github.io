@@ -1299,3 +1299,12 @@ html{ scroll-padding-top:calc(var(--mcTopH, 0px) + 12px); }
 @media (min-width:641px){
   .cmpCard .cmpBar .cmpBtn, .cmpCard .cmpBar .cmpHide{ height:48px; font-size:16px; }
 }
+
+/* owner 2026-12-17: a wide quotation card (3W / BIKE): the boxes fill the whole row — the number box takes the
+   free space, the buttons a little wider */
+@container (min-width:780px){
+  .waQuote > .waQuoteRow input{ flex:1 1 auto; max-width:none; }
+  .waQuote > .waQuoteRow .waQuoteAuto{ min-width:110px; }
+  .waQuote > .waQuoteRow .waQuoteLang{ min-width:130px; }
+  .waQuote > .waQuoteRow .waQuotePdf{ min-width:130px; }
+}
