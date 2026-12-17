@@ -1956,25 +1956,34 @@ function text(id, val) {
 function chKey(d) {
   const c = String((d && d.chassis) || "").toUpperCase().replace(/\s+/g, "");
   let code = "";
-  const m = c.match(/^([A-Z0-9]{2,12})-\d/);
+  const m = c.match(/^([A-Z0-9]{2,12})[-.,]\d/);
   if (m) code = m[1];                                                   /* Japanese frame number NHP10-1234567 */
   else if (/^[A-HJ-NPR-Z0-9]{17}$/.test(c)) code = c.slice(0, 8);       /* 17-character VIN: maker + model part */
+  else if (/^[A-Z0-9]{8,16}$/.test(c) && /^[A-Z]/.test(c)) {           /* the dash was not read: VFY11019142 */
+    for (let n = Math.min(8, c.length - 4); n >= 3 && !code; n--) {
+      const p = c.slice(0, n);
+      if (/\d/.test(p) && /^[A-Z]?\d{4,8}$/.test(c.slice(n)) && vcCrCodes(p).length) code = p;   /* a known chassis code */
+    }
+    if (!code) { const g = c.match(/^([A-Z]{2,4}\d{1,2}[A-Z]?)(\d{5,8})$/); if (g) code = g[1]; }
+  }
   if (!code) return "";
   const make = String((d && d.make) || "").toUpperCase().replace(/[^A-Z0-9]+/g, " ").trim();
   return (make ? make + " " : "") + code;
 }
 function chWire(msg, d) {
   const key = chKey(d);
-  if (!msg || !key) return;
-  const q = [d.make, d.model, key.split(" ").pop(), "chassis number location"].filter(Boolean).join(" ");
+  if (!msg || (!key && !(d && d.make && d.model))) return;
+  const q = [d.make, d.model, key ? key.split(" ").pop() : "", "chassis number location"].filter(Boolean).join(" ");
   const box = document.createElement("div");
   box.className = "chBox";
-  box.innerHTML = '<div class="chOut">Looking for where the chassis number is stamped on this vehicle…</div>' +
+  box.innerHTML = '<div class="chOut">' + (key ? "Looking for where the chassis number is stamped on this vehicle…"
+      : "The chassis type could not be read from the CR, so no saved picture can be shown.") + '</div>' +
     '<a class="chBtn" href="https://www.google.com/search?tbm=isch&q=' + encodeURIComponent(q) + '" target="_blank" rel="noopener">More pictures (Google Images)</a>';
   msg.appendChild(box);
   const out = box.querySelector(".chOut");
+  if (!key) return;
   api("chassisImg", [key, q]).then(function (r) {
-    if (!r || !r.found || !r.img) { out.textContent = "No picture of the chassis number location was found for " + key + "."; return; }
+    if (!r || !r.found || !r.img) { out.textContent = "No picture of the chassis number location was found for " + key + "." + (r && r.why ? " " + r.why : ""); return; }
     let src = "";
     try { const u = new URL(r.source); if (/^https?:$/.test(u.protocol)) src = u.href; } catch (e) {}
     out.innerHTML = '<figure class="chFig"><img alt="Where the chassis number is stamped on ' + escapeHtml(key) + '" src="' + r.img + '">' +
@@ -1982,7 +1991,7 @@ function chWire(msg, d) {
       (r.auto ? '. Found automatically on the internet: compare it with the vehicle.' +
                 (src ? ' <a href="' + escapeHtml(src) + '" target="_blank" rel="noopener">Source</a>' : '') : '') +
       '</figcaption></figure>';
-  }).catch(function () { out.textContent = "The chassis number picture could not be loaded."; });
+  }).catch(function (e) { out.textContent = "The chassis number picture could not be loaded." + (e && e.message ? " (" + e.message + ")" : ""); });
 }
 
 function escapeHtml(input) {
@@ -4824,6 +4833,11 @@ function vcCrParse(text) {
     return w.side === "right" ? b[b.length - 1] : b[0];
   };
   let chassis = fromWin(wCh), engine = fromWin(wEn);
+  /* the dash was read as a space or a dot ("VFY11 019142"): under the Chassis label, a known chassis code + its number */
+  if (wCh && (!chassis || !chassis.code)) {
+    const sp = /\b([A-Z0-9]{2,8})\s*[\s.,]\s*([A-Z]?\d{4,8})\b/.exec([wCh.same].concat(wCh.next).join(" ").toUpperCase());
+    if (sp && /[A-Z]/.test(sp[1]) && /\d/.test(sp[1]) && (vcCrCodes(sp[1]).length || /^[A-Z]{1,4}\d{1,3}[A-Z]?$/.test(sp[1]) && /^\d{5,8}$/.test(sp[2]))) chassis = { full: sp[1] + "-" + sp[2], code: sp[1] };
+  }
   const nums = vcCrNumbers(all);
   if (!chassis) chassis = nums.filter(function (x) { return vcCrCodes(x.code).length && (!engine || x.full !== engine.full); })[0] || null;
   if (!engine) engine = nums.filter(function (x) { return (!chassis || x.full !== chassis.full); })[0] || null;
