@@ -70,7 +70,7 @@ const VEHICLE_WRITE_ACTIONS = { init:1, saveProductType:1, saveScheduleType:1, a
 
 async function api(action, args) {
 
-  const isCalc = (action !== "init" && action !== "checkVehicle" && action !== "vcIkman" && action !== "vcGradeYears" && action !== "crScan" && action !== "resetRequest" && action !== "valGrades" && action !== "sendQuote");   /* show the calculating spinner for calc actions */
+  const isCalc = (action !== "init" && action !== "checkVehicle" && action !== "vcIkman" && action !== "vcGradeYears" && action !== "crScan" && action !== "resetRequest" && action !== "valGrades" && action !== "sendQuote" && action !== "chassisImg");   /* show the calculating spinner for calc actions */
   const apiStartedAt = isCalc ? performance.now() : 0;
   if (VEHICLE_WRITE_ACTIONS[action]) {
     calcLastKey = "";                        /* server state changes -> next calcInputs must really run */
@@ -1844,6 +1844,43 @@ function text(id, val) {
   const element = document.getElementById(id);
   if (!element) return;
   element.textContent = noXlErr(val);
+}
+
+/* =========================================================
+   CHASSIS NUMBER LOCATION (Market tab, after a CR scan) — owner 2026-12-17 (automatic)
+   The server gives the photo for this chassis type (e.g. TOYOTA NHP10): the saved one, or else it finds one on the
+   internet once (Brave Image Search) and saves it for everyone. A Google Images button is there for more pictures.
+========================================================= */
+function chKey(d) {
+  const c = String((d && d.chassis) || "").toUpperCase().replace(/\s+/g, "");
+  let code = "";
+  const m = c.match(/^([A-Z0-9]{2,12})-\d/);
+  if (m) code = m[1];                                                   /* Japanese frame number NHP10-1234567 */
+  else if (/^[A-HJ-NPR-Z0-9]{17}$/.test(c)) code = c.slice(0, 8);       /* 17-character VIN: maker + model part */
+  if (!code) return "";
+  const make = String((d && d.make) || "").toUpperCase().replace(/[^A-Z0-9]+/g, " ").trim();
+  return (make ? make + " " : "") + code;
+}
+function chWire(msg, d) {
+  const key = chKey(d);
+  if (!msg || !key) return;
+  const q = [d.make, d.model, key.split(" ").pop(), "chassis number location"].filter(Boolean).join(" ");
+  const box = document.createElement("div");
+  box.className = "chBox";
+  box.innerHTML = '<div class="chOut">Looking for where the chassis number is stamped on this vehicle…</div>' +
+    '<a class="chBtn" href="https://www.google.com/search?tbm=isch&q=' + encodeURIComponent(q) + '" target="_blank" rel="noopener">More pictures (Google Images)</a>';
+  msg.appendChild(box);
+  const out = box.querySelector(".chOut");
+  api("chassisImg", [key, q]).then(function (r) {
+    if (!r || !r.found || !r.img) { out.textContent = "No picture of the chassis number location was found for " + key + "."; return; }
+    let src = "";
+    try { const u = new URL(r.source); if (/^https?:$/.test(u.protocol)) src = u.href; } catch (e) {}
+    out.innerHTML = '<figure class="chFig"><img alt="Where the chassis number is stamped on ' + escapeHtml(key) + '" src="' + r.img + '">' +
+      '<figcaption>Chassis number location: <b>' + escapeHtml(key) + '</b>' +
+      (r.auto ? '. Found automatically on the internet: compare it with the vehicle.' +
+                (src ? ' <a href="' + escapeHtml(src) + '" target="_blank" rel="noopener">Source</a>' : '') : '') +
+      '</figcaption></figure>';
+  }).catch(function () { out.textContent = "The chassis number picture could not be loaded."; });
 }
 
 function escapeHtml(input) {
@@ -5008,6 +5045,7 @@ function setupCrScan() {
         /* not clear (owner): the Make, or all of Model / YOM / Chassis, could not be read: say so and stop (the form is not filled) */
         if (!d.make || (!d.model && !d.yom && !d.chassis)) { say("“" + escapeHtml(f.name) + "” is not clear — " + (d.make ? "the Model, YOM and Chassis" : "the Make") + " could not be read. Stopped. Take a clearer photo of the page (flat, good light, the whole page), or fill in the form below.<br>" + head + raw, true); return; }
         say("CR book: " + head + (d.model ? "" : "<br>Select the model below, then tap Check.") + raw);
+        chWire(msg, d);
         return vcCrApply(d);
       })
       .catch(function (e) {

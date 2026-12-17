@@ -1265,3 +1265,11 @@ html{ scroll-padding-top:calc(var(--mcTopH, 0px) + 12px); }
   .waQuote .waQuotePdf{ padding:0 20px; font-weight:700; }
   .waQuote .waQuoteLang{ padding:0 10px; }
 }
+
+/* owner 2026-12-17: chassis number location (Market tab, after a CR scan) */
+.chBox{ margin-top:10px; }
+.chBtn{ display:inline-flex; align-items:center; height:40px; padding:0 16px; border-radius:8px; background:var(--brand); color:#fff !important; font-weight:700; font-size:14px; text-decoration:none; }
+.chOut{ margin:0 0 10px; font-size:13px; color:var(--muted); }
+.chFig{ margin:0; }
+.chFig img{ display:block; max-width:min(100%, 640px); max-height:480px; border-radius:10px; border:1px solid var(--line); }
+.chFig figcaption{ margin-top:6px; color:var(--muted); font-size:13px; }
