@@ -4393,7 +4393,9 @@ function sendQuoteApi(q, btn) {
   btn.disabled = true;
   const old = btn.innerHTML; btn.textContent = "Sending…";
   api("sendQuote", [payload])
-    .then(function () { alert("Quotation sent"); })
+    .then(function (r) {   /* a copy always goes to the officer's own WhatsApp (owner 2026-12-17) */
+      alert("Quotation sent." + (r && r.copy ? "\n\nA copy was sent to your WhatsApp (" + r.copyTo + ")." : r && r.copyError ? "\n\nThe copy to your WhatsApp could not be sent: " + r.copyError : ""));
+    })
     .catch(function (e) { alert("Could not send the quotation.\n\n" + e.message); })
     .then(function () { btn.disabled = false; btn.innerHTML = old; });
 }
