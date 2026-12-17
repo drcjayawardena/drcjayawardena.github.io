@@ -70,7 +70,7 @@ const VEHICLE_WRITE_ACTIONS = { init:1, saveProductType:1, saveScheduleType:1, a
 
 async function api(action, args) {
 
-  const isCalc = (action !== "init" && action !== "checkVehicle" && action !== "vcIkman" && action !== "vcGradeYears" && action !== "crScan" && action !== "resetRequest" && action !== "valGrades" && action !== "sendQuote" && action !== "chassisImgReject" && action !== "chassisImg");   /* show the calculating spinner for calc actions */
+  const isCalc = (action !== "init" && action !== "checkVehicle" && action !== "vcIkman" && action !== "vcGradeYears" && action !== "crScan" && action !== "resetRequest" && action !== "valGrades" && action !== "sendQuote");    /* show the calculating spinner for calc actions */
   const apiStartedAt = isCalc ? performance.now() : 0;
   if (VEHICLE_WRITE_ACTIONS[action]) {
     calcLastKey = "";                        /* server state changes -> next calcInputs must really run */
@@ -336,7 +336,7 @@ function mcPrivacyHtml() {
     '<ul><li><b>CR book photo:</b> sent to Google text recognition to read it; the temporary copy is deleted at once and nothing is kept.</li>' +
     '<li><b>Bank statements:</b> read only on your own phone or computer. They are never uploaded or saved.</li>' +
     '<li><b>Customer WhatsApp number:</b> used only to send the quotation through WhatsApp. It is not stored in MasterCAL.</li>' +
-    '<li><b>Market checks and chassis number pictures:</b> only vehicle details (make, model, year, chassis type) are searched, never a person\'s details.</li>' +
+    '<li><b>Market checks:</b> only vehicle details (make, model, year) are searched, never a person\'s details.</li>' +
     '<li>Use a customer\'s information only for your company work and with the customer\'s permission.</li></ul>' +
     '<h3>3. Why we use it</h3>' +
     '<ul><li>To create and approve your account, keep it secure and let you sign in.</li>' +
@@ -363,7 +363,7 @@ function mcPrivacyHtmlSi() {
     '<ul><li><b>CR පොතේ ඡායාරූපය:</b> කියවීම සඳහා Google අකුරු හඳුනාගැනීමේ සේවාවට යවනු ලැබේ. තාවකාලික පිටපත වහාම මකා දමන අතර කිසිවක් තබා නොගැනේ.</li>' +
     '<li><b>බැංකු ප්‍රකාශන:</b> ඔබේම දුරකථනයේ හෝ පරිගණකයේ පමණක් කියවනු ලැබේ. ඒවා කිසි විටෙකත් උඩුගත (upload) කිරීම හෝ ගබඩා කිරීම සිදු නොවේ.</li>' +
     '<li><b>පාරිභෝගිකයාගේ WhatsApp අංකය:</b> මිල ගණන් WhatsApp හරහා යැවීමට පමණක් භාවිත වේ. එය MasterCAL තුළ ගබඩා නොකෙරේ.</li>' +
-    '<li><b>වෙළඳපොළ පරීක්ෂා සහ චැසි අංකයේ පින්තූර:</b> සොයනු ලබන්නේ වාහනයේ විස්තර (නිෂ්පාදකයා, මාදිලිය, වර්ෂය, චැසි වර්ගය) පමණි. කිසිදු පුද්ගලයෙකුගේ තොරතුරු සොයනු නොලැබේ.</li>' +
+    '<li><b>වෙළඳපොළ පරීක්ෂා:</b> සොයනු ලබන්නේ වාහනයේ විස්තර (නිෂ්පාදකයා, මාදිලිය, වර්ෂය) පමණි. කිසිදු පුද්ගලයෙකුගේ තොරතුරු සොයනු නොලැබේ.</li>' +
     '<li>පාරිභෝගිකයෙකුගේ තොරතුරු භාවිත කරන්න ඔබේ ආයතනයේ කටයුතු සඳහා පමණක්, පාරිභෝගිකයාගේ අවසරය ඇතිව පමණි.</li></ul>' +
     '<h3>3. අප මෙම තොරතුරු භාවිත කරන්නේ ඇයි</h3>' +
     '<ul><li>ඔබේ ගිණුම සෑදීමට, අනුමත කිරීමට, ආරක්ෂිතව තබා ගැනීමට සහ ඔබට ඇතුළු වීමට ඉඩ දීමට.</li>' +
@@ -1946,79 +1946,6 @@ function text(id, val) {
   const element = document.getElementById(id);
   if (!element) return;
   element.textContent = noXlErr(val);
-}
-
-/* =========================================================
-   CHASSIS NUMBER LOCATION (Market tab, after a CR scan) — owner 2026-12-17 (automatic)
-   The server gives the photo for this chassis type (e.g. TOYOTA NHP10): the saved one, or else it finds one on the
-   internet once (Brave Image Search) and saves it for everyone. A Google Images button is there for more pictures.
-========================================================= */
-function chKey(d) {
-  const c = String((d && d.chassis) || "").toUpperCase().replace(/\s+/g, "");
-  let code = "";
-  const m = c.match(/^([A-Z0-9]{2,12})[-.,]\d/);
-  if (m) code = m[1];                                                   /* Japanese frame number NHP10-1234567 */
-  else if (/^[A-HJ-NPR-Z0-9]{17}$/.test(c)) code = c.slice(0, 8);       /* 17-character VIN: maker + model part */
-  else if (/^[A-Z0-9]{8,16}$/.test(c) && /^[A-Z]/.test(c)) {           /* the dash was not read: VFY11019142 */
-    for (let n = Math.min(8, c.length - 4); n >= 3 && !code; n--) {
-      const p = c.slice(0, n);
-      if (/\d/.test(p) && /^[A-Z]?\d{4,8}$/.test(c.slice(n)) && vcCrCodes(p).length) code = p;   /* a known chassis code */
-    }
-    if (!code) { const g = c.match(/^([A-Z]{2,4}\d{1,2}[A-Z]?)(\d{5,8})$/); if (g) code = g[1]; }
-  }
-  if (!code) return "";
-  const make = String((d && d.make) || "").toUpperCase().replace(/[^A-Z0-9]+/g, " ").trim();
-  return (make ? make + " " : "") + code;
-}
-function chWire(msg, d) {
-  const key = chKey(d);
-  if (!msg || (!key && !(d && d.make && d.model))) return;
-  const q = [d.make, d.model, key ? key.split(" ").pop() : "", "chassis number location"].filter(Boolean).join(" ");
-  const box = document.createElement("div");
-  box.className = "chBox";
-  box.innerHTML = '<div class="chOut">' + (key ? "Looking for where the chassis number is stamped on this vehicle…"
-      : "The chassis type could not be read from the CR, so no saved picture can be shown.") + '</div>' +
-    '<a class="chBtn" href="https://www.google.com/search?tbm=isch&q=' + encodeURIComponent(q) + '" target="_blank" rel="noopener">More pictures (Google Images)</a>';
-  msg.appendChild(box);
-  const out = box.querySelector(".chOut");
-  if (!key) return;
-  const show = function (r) {
-    if (!r || !r.found || !r.img) {
-      out.textContent = "No picture of the chassis number location was found for " + key + "." + (r && r.why ? " " + r.why : "");
-      if (window.mcIsAdmin && r && !/BRAVE_API_KEY/.test(r.why || "")) {   /* admin: try again now (else not for 12 hours) */
-        const again = document.createElement("button");
-        again.type = "button"; again.className = "chWrong"; again.textContent = "Search again";
-        again.addEventListener("click", function () {
-          again.disabled = true; again.textContent = "Searching…";
-          api("chassisImgReject", [key, q]).then(show).catch(function (e) {
-            again.disabled = false; again.textContent = "Search again";
-            alert("Could not search." + (e && e.message ? " " + e.message : ""));
-          });
-        });
-        out.appendChild(document.createElement("br")); out.appendChild(again);
-      }
-      return;
-    }
-    let src = "";
-    try { const u = new URL(r.source); if (/^https?:$/.test(u.protocol)) src = u.href; } catch (e) {}
-    out.innerHTML = '<figure class="chFig"><img alt="Where the chassis number is stamped on ' + escapeHtml(key) + '" src="' + r.img + '">' +
-      '<figcaption>Chassis number location: <b>' + escapeHtml(key) + '</b>' +
-      (r.auto ? '. Found automatically on the internet: compare it with the vehicle.' +
-                (src ? ' <a href="' + escapeHtml(src) + '" target="_blank" rel="noopener">Source</a>' : '') : '') +
-      '</figcaption></figure>' +
-      (window.mcIsAdmin ? '<button type="button" class="chWrong">Wrong picture</button>' : '');
-    const w = out.querySelector(".chWrong");
-    if (w) w.addEventListener("click", function () {   /* admin: delete this saved photo and find the next one */
-      if (!confirm("Delete this picture for " + key + " (for everyone) and search for another one?")) return;
-      w.disabled = true; w.textContent = "Searching for another picture…";
-      api("chassisImgReject", [key, q]).then(show).catch(function (e) {
-        w.disabled = false; w.textContent = "Wrong picture";
-        alert("Could not change the picture." + (e && e.message ? " " + e.message : ""));
-      });
-    });
-  };
-  api("chassisImg", [key, q]).then(show)
-    .catch(function (e) { out.textContent = "The chassis number picture could not be loaded." + (e && e.message ? " (" + e.message + ")" : ""); });
 }
 
 function escapeHtml(input) {
@@ -5188,7 +5115,6 @@ function setupCrScan() {
         /* not clear (owner): the Make, or all of Model / YOM / Chassis, could not be read: say so and stop (the form is not filled) */
         if (!d.make || (!d.model && !d.yom && !d.chassis)) { say("“" + escapeHtml(f.name) + "” is not clear — " + (d.make ? "the Model, YOM and Chassis" : "the Make") + " could not be read. Stopped. Take a clearer photo of the page (flat, good light, the whole page), or fill in the form below.<br>" + head + raw, true); return; }
         say("CR book: " + head + (d.model ? "" : "<br>Select the model below, then tap Check.") + raw);
-        chWire(msg, d);
         return vcCrApply(d);
       })
       .catch(function (e) {

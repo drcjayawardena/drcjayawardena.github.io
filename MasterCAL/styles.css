@@ -1267,14 +1267,6 @@ html{ scroll-padding-top:calc(var(--mcTopH, 0px) + 12px); }
 }
 
 /* owner 2026-12-17: chassis number location (Market tab, after a CR scan) */
-.chBox{ margin-top:10px; }
-.chBtn{ display:inline-flex; align-items:center; height:40px; padding:0 16px; border-radius:8px; background:var(--brand); color:#fff !important; font-weight:700; font-size:14px; text-decoration:none; }
-.chOut{ margin:0 0 10px; font-size:13px; color:var(--muted); }
-.chFig{ margin:0; }
-.chFig img{ display:block; max-width:min(100%, 640px); max-height:480px; border-radius:10px; border:1px solid var(--line); }
-.chFig figcaption{ margin-top:6px; color:var(--muted); font-size:13px; }
-.chWrong{ margin-top:8px; height:34px; padding:0 14px; border-radius:8px; border:1px solid #c0392b; background:#fff; color:#c0392b; font-weight:700; font-size:13px; cursor:pointer; }
-.chWrong:disabled{ opacity:.6; cursor:wait; }
 /* owner 2026-12-17: Refresh button next to Share app (Standalone app) */
 .mcRefresh{ margin-right:8px; }
 .mcRefresh:disabled{ opacity:.7; cursor:default; }
