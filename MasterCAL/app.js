@@ -1983,7 +1983,22 @@ function chWire(msg, d) {
   const out = box.querySelector(".chOut");
   if (!key) return;
   const show = function (r) {
-    if (!r || !r.found || !r.img) { out.textContent = "No picture of the chassis number location was found for " + key + "." + (r && r.why ? " " + r.why : ""); return; }
+    if (!r || !r.found || !r.img) {
+      out.textContent = "No picture of the chassis number location was found for " + key + "." + (r && r.why ? " " + r.why : "");
+      if (window.mcIsAdmin && r && !/BRAVE_API_KEY/.test(r.why || "")) {   /* admin: try again now (else not for 12 hours) */
+        const again = document.createElement("button");
+        again.type = "button"; again.className = "chWrong"; again.textContent = "Search again";
+        again.addEventListener("click", function () {
+          again.disabled = true; again.textContent = "Searching…";
+          api("chassisImgReject", [key, q]).then(show).catch(function (e) {
+            again.disabled = false; again.textContent = "Search again";
+            alert("Could not search." + (e && e.message ? " " + e.message : ""));
+          });
+        });
+        out.appendChild(document.createElement("br")); out.appendChild(again);
+      }
+      return;
+    }
     let src = "";
     try { const u = new URL(r.source); if (/^https?:$/.test(u.protocol)) src = u.href; } catch (e) {}
     out.innerHTML = '<figure class="chFig"><img alt="Where the chassis number is stamped on ' + escapeHtml(key) + '" src="' + r.img + '">' +
