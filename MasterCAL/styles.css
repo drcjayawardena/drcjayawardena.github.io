@@ -1273,3 +1273,12 @@ html{ scroll-padding-top:calc(var(--mcTopH, 0px) + 12px); }
 .chFig{ margin:0; }
 .chFig img{ display:block; max-width:min(100%, 640px); max-height:480px; border-radius:10px; border:1px solid var(--line); }
 .chFig figcaption{ margin-top:6px; color:var(--muted); font-size:13px; }
+/* owner 2026-12-17: Refresh button next to Share app (Standalone app) */
+.mcRefresh{ margin-right:8px; }
+.mcRefresh:disabled{ opacity:.7; cursor:default; }
+@media (max-width:640px){
+  .header{ flex-wrap:wrap; row-gap:10px; }
+  .header .headerTitle{ flex:1 1 150px; min-width:0; }
+  .shareWrap{ display:flex; flex-wrap:wrap; justify-content:flex-end; gap:8px; margin-left:auto; }
+  .shareWrap > .shareBtn{ margin:0; }
+}
