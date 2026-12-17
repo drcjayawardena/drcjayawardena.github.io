@@ -70,7 +70,7 @@ const VEHICLE_WRITE_ACTIONS = { init:1, saveProductType:1, saveScheduleType:1, a
 
 async function api(action, args) {
 
-  const isCalc = (action !== "init" && action !== "checkVehicle" && action !== "vcIkman" && action !== "vcGradeYears" && action !== "crScan" && action !== "resetRequest" && action !== "valGrades" && action !== "sendQuote" && action !== "chassisImg");   /* show the calculating spinner for calc actions */
+  const isCalc = (action !== "init" && action !== "checkVehicle" && action !== "vcIkman" && action !== "vcGradeYears" && action !== "crScan" && action !== "resetRequest" && action !== "valGrades" && action !== "sendQuote" && action !== "chassisImgReject" && action !== "chassisImg");   /* show the calculating spinner for calc actions */
   const apiStartedAt = isCalc ? performance.now() : 0;
   if (VEHICLE_WRITE_ACTIONS[action]) {
     calcLastKey = "";                        /* server state changes -> next calcInputs must really run */
@@ -1982,7 +1982,7 @@ function chWire(msg, d) {
   msg.appendChild(box);
   const out = box.querySelector(".chOut");
   if (!key) return;
-  api("chassisImg", [key, q]).then(function (r) {
+  const show = function (r) {
     if (!r || !r.found || !r.img) { out.textContent = "No picture of the chassis number location was found for " + key + "." + (r && r.why ? " " + r.why : ""); return; }
     let src = "";
     try { const u = new URL(r.source); if (/^https?:$/.test(u.protocol)) src = u.href; } catch (e) {}
@@ -1990,8 +1990,20 @@ function chWire(msg, d) {
       '<figcaption>Chassis number location: <b>' + escapeHtml(key) + '</b>' +
       (r.auto ? '. Found automatically on the internet: compare it with the vehicle.' +
                 (src ? ' <a href="' + escapeHtml(src) + '" target="_blank" rel="noopener">Source</a>' : '') : '') +
-      '</figcaption></figure>';
-  }).catch(function (e) { out.textContent = "The chassis number picture could not be loaded." + (e && e.message ? " (" + e.message + ")" : ""); });
+      '</figcaption></figure>' +
+      (window.mcIsAdmin ? '<button type="button" class="chWrong">Wrong picture</button>' : '');
+    const w = out.querySelector(".chWrong");
+    if (w) w.addEventListener("click", function () {   /* admin: delete this saved photo and find the next one */
+      if (!confirm("Delete this picture for " + key + " (for everyone) and search for another one?")) return;
+      w.disabled = true; w.textContent = "Searching for another picture…";
+      api("chassisImgReject", [key, q]).then(show).catch(function (e) {
+        w.disabled = false; w.textContent = "Wrong picture";
+        alert("Could not change the picture." + (e && e.message ? " " + e.message : ""));
+      });
+    });
+  };
+  api("chassisImg", [key, q]).then(show)
+    .catch(function (e) { out.textContent = "The chassis number picture could not be loaded." + (e && e.message ? " (" + e.message + ")" : ""); });
 }
 
 function escapeHtml(input) {
