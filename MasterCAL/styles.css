@@ -1308,3 +1308,11 @@ html{ scroll-padding-top:calc(var(--mcTopH, 0px) + 12px); }
   .waQuote > .waQuoteRow .waQuoteLang{ min-width:130px; }
   .waQuote > .waQuoteRow .waQuotePdf{ min-width:130px; }
 }
+/* owner 2026-12-17: the title "Send quotation via WhatsApp" on one line */
+@container (min-width:780px){
+  .waQuote > .waQuoteTitle{ width:auto !important; white-space:nowrap; margin-right:20px !important; }
+}
+/* a card too narrow for the one-line title and all the boxes: the title goes on top (as on the 4W tab) */
+@container (min-width:780px) and (max-width:959px){
+  .waQuote > .waQuoteTitle{ float:none; height:auto; display:block; margin:0 0 12px !important; padding:0 0 10px !important; border-bottom:2px solid var(--line) !important; }
+}
