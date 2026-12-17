@@ -1294,3 +1294,8 @@ html{ scroll-padding-top:calc(var(--mcTopH, 0px) + 12px); }
 .mcPrivLang{ display:flex; gap:6px; justify-content:flex-end; margin:-4px 0 8px; }
 .mcPrivLang button{ height:34px; padding:0 14px; border:1px solid #cbd5e1; border-radius:8px; background:#fff; color:#334155; font-weight:700; font-size:13px; cursor:pointer; }
 .mcPrivLang button.on{ background:var(--brand, #1c5e3a); border-color:var(--brand, #1c5e3a); color:#fff; }
+
+/* owner 2026-12-17: Compare & settlement (Compare table + Show) as tall as the WhatsApp quotation boxes next to it */
+@media (min-width:641px){
+  .cmpCard .cmpBar .cmpBtn, .cmpCard .cmpBar .cmpHide{ height:48px; font-size:16px; }
+}
