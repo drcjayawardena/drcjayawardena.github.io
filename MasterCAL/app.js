@@ -352,20 +352,62 @@ function mcPrivacyHtml() {
     '<p>You can ask to see, correct or delete your details, or withdraw your agreement, at any time. Contact the MasterCAL administrator who approved your account. ' +
     'These rights are given by the Personal Data Protection Act No. 9 of 2022 of Sri Lanka.</p>';
 }
+function mcPrivacyHtmlSi() {
+  return '<h2>පෞද්ගලිකත්ව නිවේදනය</h2>' +
+    '<p class="mcPrivSub">MasterCAL පවත්වාගෙන යනු ලබන්නේ D R C Jayawardena විසිනි. අවසන් වරට යාවත්කාලීන කළේ 2026 දෙසැම්බර් 17.</p>' +
+    '<h3>1. ඔබේ තොරතුරු (ඇප් එක භාවිත කරන කාර්ය මණ්ඩලය)</h3>' +
+    '<ul><li>ලියාපදිංචි වන විට ඔබ ලබා දෙන නම, WhatsApp අංකය සහ ඊමේල් ලිපිනය.</li>' +
+    '<li>ඔබේ මුරපදය. එය කිසිවෙකුට කියවිය නොහැකි ආරක්ෂිත (hash) ආකාරයෙන් පමණක් තබා ගැනේ.</li>' +
+    '<li>ඔබ ඇප් එක භාවිත කළ වේලාව සහ භාවිත කළ කොටස (උදා: මිල ගණන්, වෙළඳපොළ පරීක්ෂාව, CR ස්කෑන් කිරීම, බැංකු ප්‍රකාශනය). ඔබ වැඩ කරන අන්තර්ගතය සටහන් නොකෙරේ.</li></ul>' +
+    '<h3>2. ඔබ ඇප් එකේ භාවිත කරන පාරිභෝගික තොරතුරු</h3>' +
+    '<ul><li><b>CR පොතේ ඡායාරූපය:</b> කියවීම සඳහා Google අකුරු හඳුනාගැනීමේ සේවාවට යවනු ලැබේ. තාවකාලික පිටපත වහාම මකා දමන අතර කිසිවක් තබා නොගැනේ.</li>' +
+    '<li><b>බැංකු ප්‍රකාශන:</b> ඔබේම දුරකථනයේ හෝ පරිගණකයේ පමණක් කියවනු ලැබේ. ඒවා කිසි විටෙකත් උඩුගත (upload) කිරීම හෝ ගබඩා කිරීම සිදු නොවේ.</li>' +
+    '<li><b>පාරිභෝගිකයාගේ WhatsApp අංකය:</b> මිල ගණන් WhatsApp හරහා යැවීමට පමණක් භාවිත වේ. එය MasterCAL තුළ ගබඩා නොකෙරේ.</li>' +
+    '<li><b>වෙළඳපොළ පරීක්ෂා සහ චැසි අංකයේ පින්තූර:</b> සොයනු ලබන්නේ වාහනයේ විස්තර (නිෂ්පාදකයා, මාදිලිය, වර්ෂය, චැසි වර්ගය) පමණි. කිසිදු පුද්ගලයෙකුගේ තොරතුරු සොයනු නොලැබේ.</li>' +
+    '<li>පාරිභෝගිකයෙකුගේ තොරතුරු භාවිත කරන්න ඔබේ ආයතනයේ කටයුතු සඳහා පමණක්, පාරිභෝගිකයාගේ අවසරය ඇතිව පමණි.</li></ul>' +
+    '<h3>3. අප මෙම තොරතුරු භාවිත කරන්නේ ඇයි</h3>' +
+    '<ul><li>ඔබේ ගිණුම සෑදීමට, අනුමත කිරීමට, ආරක්ෂිතව තබා ගැනීමට සහ ඔබට ඇතුළු වීමට ඉඩ දීමට.</li>' +
+    '<li>ඔබ ඇප් එකෙන් යවන ලෙස ඉල්ලන මිල ගණන් යැවීමට.</li>' +
+    '<li>පරිපාලකයන්ට භාවිත වාර්තාවක් (ඇප් එක භාවිත කරන්නේ කවුරුන්ද, කොපමණ වාර ගණනක්ද) ලබා දීමට.</li></ul>' +
+    '<h3>4. තොරතුරු තබා ගන්නා තැන සහ ඒවා දැකිය හැක්කේ කාටද</h3>' +
+    '<ul><li>ගිණුම් තොරතුරු සහ භාවිත වාර්තා Google Sheets / Google Drive තුළ තබා ගැනේ. මිල ගණන් යවනු ලබන්නේ WhatsApp (Meta) හරහාය. මෙම සේවාවන්හි සේවාදායක ශ්‍රී ලංකාවෙන් පිටත තිබිය හැක.</li>' +
+    '<li>ගිණුම් තොරතුරු සහ භාවිත වාර්තා දැකිය හැක්කේ MasterCAL පරිපාලකයන්ට පමණි. අප ඔබේ තොරතුරු කිසිවෙකුට විකුණන්නේ හෝ බෙදා දෙන්නේ නැත.</li></ul>' +
+    '<h3>5. තබා ගන්නා කාලය</h3>' +
+    '<ul><li>ගිණුම් තොරතුරු: ඔබේ ගිණුම භාවිතයේ පවතින තුරු. ඔබ ඉල්ලා සිටි විට මකා දමනු ලැබේ.</li>' +
+    '<li>භාවිත වාර්තා: අලුත්ම වාර්තා 30,000 පමණක් තබා ගැනේ. පැරණි ඒවා ස්වයංක්‍රීයව මැකේ.</li></ul>' +
+    '<h3>6. ඔබේ අයිතිවාසිකම්</h3>' +
+    '<p>ඔබට ඕනෑම වේලාවක ඔබේ තොරතුරු බැලීමට, නිවැරදි කිරීමට, මකා දැමීමට හෝ ඔබේ එකඟතාව ඉල්ලා අස්කර ගැනීමට ඉල්ලා සිටිය හැක. ඔබේ ගිණුම අනුමත කළ MasterCAL පරිපාලකයා අමතන්න. ' +
+    'මෙම අයිතිවාසිකම් 2022 අංක 9 දරන ශ්‍රී ලංකා පුද්ගලික දත්ත ආරක්ෂණ පනත මගින් ලබා දී ඇත.</p>' +
+    '<p class="mcPrivSub">ඉංග්‍රීසි සහ සිංහල පිටපත් අතර වෙනසක් ඇත්නම්, ඉංග්‍රීසි පිටපත වලංගු වේ.</p>';
+}
 function mcPrivacyShow() {
   if (document.getElementById("mcPriv")) return;
   const back = document.activeElement;
+  let lang = lsGet("mastercal_privlang") === "si" ? "si" : "en";
   const ov = document.createElement("div");
   ov.id = "mcPriv"; ov.className = "mcPriv";
   ov.innerHTML = '<div class="mcPrivBox" role="dialog" aria-modal="true" aria-labelledby="mcPrivT" tabindex="-1">' +
-    mcPrivacyHtml().replace("<h2>", '<h2 id="mcPrivT">') + '<button type="button" class="gateBtn mcPrivClose">Close</button></div>';
+    '<div class="mcPrivLang" role="group" aria-label="Language"><button type="button" data-l="en">English</button><button type="button" data-l="si">සිංහල</button></div>' +
+    '<div class="mcPrivText"></div><button type="button" class="gateBtn mcPrivClose">Close</button></div>';
+  const box = ov.querySelector(".mcPrivBox"), text = ov.querySelector(".mcPrivText");
+  const draw = function () {
+    text.innerHTML = (lang === "si" ? mcPrivacyHtmlSi() : mcPrivacyHtml()).replace("<h2>", '<h2 id="mcPrivT">');
+    text.lang = lang;
+    ov.querySelectorAll(".mcPrivLang button").forEach(function (b) { const on = b.dataset.l === lang; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on ? "true" : "false"); });
+    ov.querySelector(".mcPrivClose").textContent = lang === "si" ? "වසන්න" : "Close";
+    box.scrollTop = 0;
+  };
+  ov.querySelectorAll(".mcPrivLang button").forEach(function (b) {
+    b.addEventListener("click", function () { lang = b.dataset.l; lsSet("mastercal_privlang", lang); draw(); });
+  });
   const close = function () { ov.remove(); document.removeEventListener("keydown", esc); if (back && back.focus) back.focus(); };
   const esc = function (e) { if (e.key === "Escape") close(); };
   ov.addEventListener("click", function (e) { if (e.target === ov) close(); });
   ov.querySelector(".mcPrivClose").addEventListener("click", close);
   document.addEventListener("keydown", esc);
+  draw();
   document.body.appendChild(ov);
-  ov.querySelector(".mcPrivBox").focus();
+  box.focus();
 }
 document.addEventListener("click", function (e) {
   const a = e.target && e.target.closest && e.target.closest(".mcPrivLink");

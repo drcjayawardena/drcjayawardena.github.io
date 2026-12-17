@@ -1297,3 +1297,6 @@ html{ scroll-padding-top:calc(var(--mcTopH, 0px) + 12px); }
 .mcPrivBox ul{ margin:0; padding-left:20px; }
 .mcPrivSub{ color:#64748b; margin:0 0 6px; font-size:13px !important; }
 .mcPrivClose{ margin-top:18px; width:100%; }
+.mcPrivLang{ display:flex; gap:6px; justify-content:flex-end; margin:-4px 0 8px; }
+.mcPrivLang button{ height:34px; padding:0 14px; border:1px solid #cbd5e1; border-radius:8px; background:#fff; color:#334155; font-weight:700; font-size:13px; cursor:pointer; }
+.mcPrivLang button.on{ background:var(--brand, #1c5e3a); border-color:var(--brand, #1c5e3a); color:#fff; }
