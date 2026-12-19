@@ -250,23 +250,45 @@ function init() {
 function mcFoldable() {
   return isPhone() || window.innerWidth <= 760;
 }
+/* owner 2026-12-20: the computer window made narrow (the app as a sidebar) folds the cards like a phone, and a wide
+   window opens them again — checked whenever the window size changes, not only when the app opens */
+const MC_FOLDS = [];
+function setFold(card, on) {
+  const title = card.querySelector(".cardTitle, .waQuoteTitle");
+  card.classList.toggle("mcFold", on);
+  card.classList.toggle("folded", on);
+  if (on) { title.setAttribute("role", "button"); title.setAttribute("tabindex", "0"); title.setAttribute("aria-expanded", "false"); }
+  else { title.removeAttribute("role"); title.removeAttribute("tabindex"); title.removeAttribute("aria-expanded"); }
+}
 function foldCard(card, kind) {
   const title = card && card.querySelector(".cardTitle, .waQuoteTitle");
-  if (!title || card.classList.contains("mcFold")) return;
-  card.classList.add("mcFold", "folded");
+  if (!title || card.dataset.mcFold) return;
+  card.dataset.mcFold = "1";
   if (kind) card.classList.add(kind);
-  title.setAttribute("role", "button");
-  title.setAttribute("tabindex", "0");
-  title.setAttribute("aria-expanded", "false");
+  MC_FOLDS.push(card);
   const flip = function () {
+    if (!card.classList.contains("mcFold")) return;   /* wide window: the title is only a title */
     const folded = card.classList.toggle("folded");
     title.setAttribute("aria-expanded", folded ? "false" : "true");
   };
   title.addEventListener("click", flip);
   title.addEventListener("keydown", function (e) {
+    if (!card.classList.contains("mcFold")) return;
     if (e.key === "Enter" || e.key === " ") { e.preventDefault(); flip(); }
   });
+  if (mcFoldable()) setFold(card, true);
 }
+let mcFoldWas = null, mcFoldT = 0;
+window.addEventListener("resize", function () {
+  clearTimeout(mcFoldT);
+  mcFoldT = setTimeout(function () {
+    const now = mcFoldable();
+    if (mcFoldWas === null) mcFoldWas = !now;
+    if (now === mcFoldWas) return;
+    mcFoldWas = now;
+    MC_FOLDS.forEach(function (c) { setFold(c, now); });
+  }, 150);
+});
 /* a folded card still shows the table row whose value cell id ends with idEnd (e.g. Max Facility Value) */
 function foldKeepRow(card, idEnd) {
   const cell = card && card.querySelector('[id$="' + idEnd + '"]');
@@ -275,7 +297,7 @@ function foldKeepRow(card, idEnd) {
 }
 function setupFoldCards() {
   /* the quotation card is not folded any more: always open, title and boxes on one row (owner 2026-12-15) */
-  if (!mcFoldable()) return;
+  mcFoldWas = mcFoldable();
   [".paymentCard", ".residualCard", "#chargesSection", "#cmpSection"].forEach(function (sel) { foldCard(document.querySelector(sel)); });
 }
 
@@ -2140,7 +2162,7 @@ function build3W(data) {
   chargesInput.appendChild(twField("B23", data));
   charges.appendChild(chargesInput);
   grid.appendChild(charges);
-  if (mcFoldable()) { foldCard(valuation, "foldVal"); foldKeepRow(valuation, "_maxFacility"); foldKeepRow(valuation, "_cfValuation"); foldCard(payment, "foldPay"); foldCard(charges, "foldPay"); }
+  foldCard(valuation, "foldVal"); foldKeepRow(valuation, "_maxFacility"); foldKeepRow(valuation, "_cfValuation"); foldCard(payment, "foldPay"); foldCard(charges, "foldPay");
 }
 
 var tw_lastData = null;   /* keep the latest 3W payload for the schedule */
@@ -2534,7 +2556,7 @@ function buildBike() {
   chargesInput.appendChild(bkField("B21"));
   charges.appendChild(chargesInput);
   grid.appendChild(charges);
-  if (mcFoldable()) { foldCard(valuation, "foldVal"); foldKeepRow(valuation, "_maxFacility"); foldKeepRow(valuation, "_cfValuation"); foldCard(payment, "foldPay"); foldCard(charges, "foldPay"); }
+  foldCard(valuation, "foldVal"); foldKeepRow(valuation, "_maxFacility"); foldKeepRow(valuation, "_cfValuation"); foldCard(payment, "foldPay"); foldCard(charges, "foldPay");
 }
 
 /* Two-card tabs: push the right card's MONTHLY RENTAL block down so its tile
