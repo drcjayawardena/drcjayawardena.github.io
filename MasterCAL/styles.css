@@ -1424,3 +1424,8 @@ input:focus, select:focus,
 /* login screen */
 .gateCard{ border-radius:18px; box-shadow:0 24px 60px rgba(5,54,38,.28); }
 .gateCard h1, .gateCard h2{ font-family:var(--head-font); letter-spacing:-.01em; }
+/* Market form in a narrow window / sidebar (owner 2026-12-19): fields wrap instead of squeezing into one row */
+@media (min-width:561px) and (max-width:1180px){
+  .vcForm{ grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); }
+  .vcGo{ height:40px; }
+}
