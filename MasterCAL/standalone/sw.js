@@ -2,8 +2,8 @@
  * Keeps a copy of the page (code only, no rates) so it opens without internet, e.g. while mobile data
  * is off during a phone call. The page is network-first: online it is always the latest version.
  * The rates are not cached here (prelude.js keeps the last downloaded model for the logged-in user).
- * 19a34a2a0e70 is replaced by build_pages.js, so every new page gets a new cache. */
-var CACHE = "mc-standalone-19a34a2a0e70";
+ * 8113b072bc4a is replaced by build_pages.js, so every new page gets a new cache. */
+var CACHE = "mc-standalone-8113b072bc4a";
 var SHELL = ["./", "./manifest.json", "../icons/favicon-32.png", "../icons/icon-192.png", "../icons/apple-touch-icon.png"];
 var PAGE_TIMEOUT_MS = 5000;
 
